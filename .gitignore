@@ -1,0 +1,6 @@
+worlds/
+screenshots/
+__pycache__/
+sfx_cache/
+*.bak
+resourcepacks/.extracted/
