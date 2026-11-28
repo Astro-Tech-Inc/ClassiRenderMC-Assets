@@ -23,6 +23,7 @@ from panda3d.core import (
 )
 from direct.showbase.ShowBase import ShowBase
 from direct.gui.OnscreenText import OnscreenText
+from direct.gui.OnscreenImage import OnscreenImage
 from direct.gui.DirectGui import (
     DirectFrame,
     DirectButton,
@@ -122,6 +123,11 @@ TEXTURE_FILES = {
     "leaves": "leaves.png"
 }
 RESOURCES_DIR = "resources"
+LOGO_FILE = os.path.join("resources", "logo.png")
+ICON_FILE = os.path.join("resources", "icon.png")
+# The logo banner's width / height, and how tall it is on the title screen.
+LOGO_ASPECT = 1536 / 1024
+LOGO_HEIGHT = 0.64
 RESOURCE_PACKS_DIR = "resourcepacks"
 MODS_DIR = "mods"
 # Events mods can listen to with api.on(event, handler).
@@ -1643,6 +1649,11 @@ class ClassiRenderMC(ShowBase):
         return address if is_web_address(address) or not port else f"{address}:{port}"
 
     def setup_window(self):
+        if os.path.isfile(ICON_FILE):
+            props = WindowProperties()
+            props.setIconFilename(Filename.fromOsSpecific(os.path.abspath(ICON_FILE)))
+            self.win.requestProperties(props)
+
         self.win.setClearColor(SKY_COLOR)
         self.camLens.setNearFar(0.01, 500)
         self.camLens.setFov(self.fov)
@@ -3443,8 +3454,17 @@ class ClassiRenderMC(ShowBase):
         )
         self.menuPanel = screen
 
-        self.make_label(screen, "ClassiRenderMC", (0, 0.48), scale=0.16)
-        self.make_label(screen, f"Playing as {self.username}", (0, 0.36), scale=0.045, fg=UI_TEXT_MUTED)
+        if os.path.isfile(LOGO_FILE):
+            OnscreenImage(
+                parent=screen,
+                image=self.loader.loadTexture(Filename.fromOsSpecific(LOGO_FILE)),
+                pos=(0, 0, 0.46),
+                scale=(LOGO_HEIGHT * LOGO_ASPECT / 2, 1, LOGO_HEIGHT / 2)
+            ).setTransparency(TransparencyAttrib.M_alpha)
+        else:
+            self.make_label(screen, "ClassiRenderMC", (0, 0.48), scale=0.16)
+
+        self.make_label(screen, f"Playing as {self.username}", (0, 0.07), scale=0.045, fg=UI_TEXT_MUTED)
 
         layout = [
             ("Singleplayer", self.show_worlds_screen, UI_BUTTON),
@@ -3454,7 +3474,7 @@ class ClassiRenderMC(ShowBase):
             ("Quit Game", self.userExit, UI_BUTTON_DANGER)
         ]
 
-        self.layout_buttons(screen, layout, 0.14, 0.9)
+        self.layout_buttons(screen, layout, -0.07, 0.9)
 
     def show_worlds_screen(self):
         if not self.menuRoot:
